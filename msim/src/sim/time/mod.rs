@@ -577,8 +577,11 @@ define_sys_interceptor!(
 
             // used by Instant
             libc::CLOCK_MONOTONIC | libc::CLOCK_MONOTONIC_RAW | libc::CLOCK_MONOTONIC_COARSE => {
-                // Instant is the same layout as timespec on linux
-                ts.write(std::mem::transmute(time.now_instant()));
+                let dur = time.elapsed();
+                ts.write(libc::timespec {
+                    tv_sec: dur.as_secs() as _,
+                    tv_nsec: dur.subsec_nanos() as _,
+                });
             }
 
             // Used by rocksdb performance timers.
